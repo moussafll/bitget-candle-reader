@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bitget Candle Reader</title>
+  <style>
+    body {
+      background: #10151f;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      text-align: center;
+    }
+    .panel {
+      background: #1c2635;
+      padding: 22px;
+      border-radius: 14px;
+      margin-top: 25px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 9px;
+      border: none;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    button {
+      background: #16a36a;
+      color: white;
+      font-weight: bold;
+    }
+    #result {
+      text-align: left;
+      direction: ltr;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Bitget Candle Reader</h2>
+  <p>نظام قراءة وتحليل شموع العملات الرقمية</p>
+
+  <div class="panel">
+    <input id="symbol" value="BTCUSDT" placeholder="مثال: BTCUSDT">
+
+    <select id="interval">
+      <option value="1m">1 دقيقة</option>
+      <option value="5m">5 دقائق</option>
+      <option value="15m" selected>15 دقيقة</option>
+      <option value="30m">30 دقيقة</option>
+      <option value="1H">ساعة</option>
+      <option value="4H">4 ساعات</option>
+      <option value="1D">يومي</option>
+    </select>
+
+    <button onclick="getCandles()">جلب بيانات الشموع</button>
+    <div id="result">بانتظار طلب البيانات...</div>
+  </div>
+
+  <script>
+    async function getCandles() {
+      const symbol = document.getElementById("symbol")
+        .value.trim().toUpperCase();
+      const interval = document.getElementById("interval").value;
+      const result = document.getElementById("result");
+
+      if (!/^[A-Z0-9]+$/.test(symbol)) {
+        result.textContent = "رمز العملة غير صحيح";
+        return;
+      }
+
+      result.textContent = "جاري الاتصال بـ Bitget...";
+
+      try {
+        const url =
+          "https://api.bitget.com/api/v3/market/candles" +
+          "?category=SPOT&symbol=" + encodeURIComponent(symbol) +
+          "&interval=" + interval + "&limit=100";
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok || data.code !== "00000") {
+          throw new Error(data.msg || "فشل جلب البيانات");
+        }
+
+        result.textContent =
+          "نجح الاتصال!\nعدد الشموع: " + data.data.length +
+          "\n\nآخر البيانات:\n" +
+          JSON.stringify(data.data.slice(0, 5), null, 2);
+
+      } catch (error) {
+        result.textContent = "خطأ: " + error.message;
+      }
+    }
+  </script>
+</body>
+</html>
