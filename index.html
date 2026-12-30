@@ -2,103 +2,308 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bitget Candle Reader</title>
-  <style>
-    body {
-      background: #10151f;
-      color: white;
-      font-family: Arial, sans-serif;
-      padding: 20px;
-      text-align: center;
-    }
-    .panel {
-      background: #1c2635;
-      padding: 22px;
-      border-radius: 14px;
-      margin-top: 25px;
-    }
-    input, select, button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 12px;
-      border-radius: 9px;
-      border: none;
-      font-size: 16px;
-      box-sizing: border-box;
-    }
-    button {
-      background: #16a36a;
-      color: white;
-      font-weight: bold;
-    }
-    #result {
-      text-align: left;
-      direction: ltr;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      margin-top: 20px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitget Professional Candle Reader</title>
+
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  background: #10151f;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 15px;
+  margin: 0;
+}
+
+h2 { text-align: center; }
+
+.panel {
+  background: #1c2635;
+  padding: 16px;
+  border-radius: 14px;
+  margin-top: 20px;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 9px;
+  border: none;
+  font-size: 16px;
+}
+
+button {
+  background: #16a36a;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled { opacity: .6; }
+
+#chart {
+  width: 100%;
+  height: 400px;
+  margin-top: 20px;
+  direction: ltr;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.stat {
+  background: #263447;
+  padding: 12px;
+  border-radius: 9px;
+  text-align: center;
+}
+
+.stat small {
+  display: block;
+  color: #aab6c7;
+  margin-bottom: 7px;
+}
+
+.stat strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+#status {
+  margin-top: 15px;
+  text-align: center;
+  color: #55cf91;
+}
+
+#chartTitle {
+  margin-top: 20px;
+  text-align: center;
+  color: #aab6c7;
+}
+</style>
 </head>
+
 <body>
-  <h2>Bitget Candle Reader</h2>
-  <p>نظام قراءة وتحليل شموع العملات الرقمية</p>
 
-  <div class="panel">
-    <input id="symbol" value="BTCUSDT" placeholder="مثال: BTCUSDT">
+<h2>Bitget Professional Reader</h2>
+<p style="text-align:center">
+قارئ وتحليل شموع العملات الرقمية - Spot
+</p>
 
-    <select id="interval">
-      <option value="1m">1 دقيقة</option>
-      <option value="5m">5 دقائق</option>
-      <option value="15m" selected>15 دقيقة</option>
-      <option value="30m">30 دقيقة</option>
-      <option value="1H">ساعة</option>
-      <option value="4H">4 ساعات</option>
-      <option value="1D">يومي</option>
-    </select>
+<div class="panel">
 
-    <button onclick="getCandles()">جلب بيانات الشموع</button>
-    <div id="result">بانتظار طلب البيانات...</div>
-  </div>
+<input id="symbol" value="BTCUSDT"
+placeholder="مثال: BTCUSDT" dir="ltr">
 
-  <script>
-    async function getCandles() {
-      const symbol = document.getElementById("symbol")
-        .value.trim().toUpperCase();
-      const interval = document.getElementById("interval").value;
-      const result = document.getElementById("result");
+<select id="interval">
+<option value="1m">1 دقيقة</option>
+<option value="5m">5 دقائق</option>
+<option value="15m" selected>15 دقيقة</option>
+<option value="30m">30 دقيقة</option>
+<option value="1H">ساعة</option>
+<option value="4H">4 ساعات</option>
+<option value="1D">يومي</option>
+<option value="1W">أسبوعي</option>
+<option value="1M">شهري</option>
+</select>
 
-      if (!/^[A-Z0-9]+$/.test(symbol)) {
-        result.textContent = "رمز العملة غير صحيح";
-        return;
-      }
+<button id="loadBtn" onclick="getCandles()">
+جلب بيانات الشموع
+</button>
 
-      result.textContent = "جاري الاتصال بـ Bitget...";
+<div id="status">جاهز للاتصال بـ Bitget</div>
 
-      try {
-        const url =
-          "https://api.bitget.com/api/v3/market/candles" +
-          "?category=SPOT&symbol=" + encodeURIComponent(symbol) +
-          "&interval=" + interval + "&limit=100";
+<div class="stats">
+<div class="stat">
+<small>الافتتاح Open</small>
+<strong id="open">--</strong>
+</div>
+<div class="stat">
+<small>الأعلى High</small>
+<strong id="high">--</strong>
+</div>
+<div class="stat">
+<small>الأدنى Low</small>
+<strong id="low">--</strong>
+</div>
+<div class="stat">
+<small>الإغلاق Close</small>
+<strong id="close">--</strong>
+</div>
+<div class="stat">
+<small>حجم التداول Volume</small>
+<strong id="volume">--</strong>
+</div>
+<div class="stat">
+<small>عدد الشموع</small>
+<strong id="count">--</strong>
+</div>
+</div>
 
-        const response = await fetch(url);
-        const data = await response.json();
+<h3 id="chartTitle">BTCUSDT - 15m</h3>
+<div id="chart"></div>
 
-        if (!response.ok || data.code !== "00000") {
-          throw new Error(data.msg || "فشل جلب البيانات");
-        }
+</div>
 
-        result.textContent =
-          "نجح الاتصال!\nعدد الشموع: " + data.data.length +
-          "\n\nآخر البيانات:\n" +
-          JSON.stringify(data.data.slice(0, 5), null, 2);
+<script>
+const chartElement = document.getElementById("chart");
 
-      } catch (error) {
-        result.textContent = "خطأ: " + error.message;
-      }
+const chart = LightweightCharts.createChart(chartElement, {
+  width: chartElement.clientWidth,
+  height: 400,
+  layout: {
+    background: { color: "#1c2635" },
+    textColor: "#d1d5db"
+  },
+  grid: {
+    vertLines: { color: "#293547" },
+    horzLines: { color: "#293547" }
+  },
+  rightPriceScale: {
+    borderColor: "#48566a"
+  },
+  timeScale: {
+    borderColor: "#48566a",
+    timeVisible: true,
+    secondsVisible: false
+  },
+  crosshair: {
+    mode: LightweightCharts.CrosshairMode.Normal
+  }
+});
+
+const candles = chart.addCandlestickSeries({
+  upColor: "#16c784",
+  downColor: "#ea3943",
+  borderUpColor: "#16c784",
+  borderDownColor: "#ea3943",
+  wickUpColor: "#16c784",
+  wickDownColor: "#ea3943"
+});
+
+const volumes = chart.addHistogramSeries({
+  priceFormat: { type: "volume" },
+  priceScaleId: "",
+  scaleMargins: {
+    top: 0.82,
+    bottom: 0
+  }
+});
+
+async function getCandles() {
+  const symbol = document.getElementById("symbol")
+    .value.trim().toUpperCase();
+
+  const interval = document.getElementById("interval").value;
+  const status = document.getElementById("status");
+  const button = document.getElementById("loadBtn");
+
+  if (!/^[A-Z0-9]+$/.test(symbol)) {
+    status.textContent = "رمز العملة غير صحيح";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "جاري الاتصال بـ Bitget...";
+
+  try {
+    const url =
+      "https://api.bitget.com/api/v3/market/candles" +
+      "?category=SPOT&symbol=" + encodeURIComponent(symbol) +
+      "&interval=" + interval + "&limit=100";
+
+    const response = await fetch(url);
+    const result = await response.json();
+
+    if (!response.ok || result.code !== "00000") {
+      throw new Error(result.msg || "فشل جلب البيانات");
     }
-  </script>
+
+    if (!Array.isArray(result.data) || !result.data.length) {
+      throw new Error("لا توجد بيانات لهذه العملة");
+    }
+
+    const rows = result.data
+      .map(c => ({
+        time: Math.floor(Number(c[0]) / 1000),
+        open: Number(c[1]),
+        high: Number(c[2]),
+        low: Number(c[3]),
+        close: Number(c[4]),
+        volume: Number(c[5])
+      }))
+      .filter(c =>
+        Number.isFinite(c.time) &&
+        Number.isFinite(c.open) &&
+        Number.isFinite(c.high) &&
+        Number.isFinite(c.low) &&
+        Number.isFinite(c.close) &&
+        Number.isFinite(c.volume)
+      )
+      .sort((a, b) => a.time - b.time);
+
+    const unique = rows.filter((c, i) =>
+      i === 0 || c.time !== rows[i - 1].time
+    );
+
+    if (!unique.length) {
+      throw new Error("بيانات الشموع غير صالحة");
+    }
+
+    candles.setData(unique);
+
+    volumes.setData(unique.map(c => ({
+      time: c.time,
+      value: c.volume,
+      color: c.close >= c.open
+        ? "rgba(22,199,132,0.55)"
+        : "rgba(234,57,67,0.55)"
+    })));
+
+    const last = unique[unique.length - 1];
+
+    document.getElementById("open").textContent = last.open;
+    document.getElementById("high").textContent = last.high;
+    document.getElementById("low").textContent = last.low;
+    document.getElementById("close").textContent = last.close;
+    document.getElementById("volume").textContent =
+      last.volume.toLocaleString("en-US");
+    document.getElementById("count").textContent = unique.length;
+
+    document.getElementById("chartTitle").textContent =
+      symbol + " - " + interval;
+
+    chart.timeScale().fitContent();
+
+    status.textContent =
+      "نجح الاتصال! تم تحميل " + unique.length + " شمعة";
+
+  } catch (error) {
+    status.textContent = "خطأ: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+if (typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(() => {
+    chart.applyOptions({
+      width: chartElement.clientWidth
+    });
+  }).observe(chartElement);
+}
+
+getCandles();
+</script>
+
 </body>
 </html>
